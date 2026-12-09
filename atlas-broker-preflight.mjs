@@ -57,9 +57,11 @@ if (liveCredentials.key && liveCredentials.secret) {
     const { scanMarkets } = await import('./ops/atlas-market-scan.mjs');
     const observations=[];
     await scanMarkets(liveCredentials,console.log,fetch,Date.now,observations);
-    const {runWealth}=await import('./ops/atlas-wealth.mjs');
-    const decision=failures ? {mode:process.env.ATLAS_MODE??'PREVIEW',status:'BROKER_CHECK_FAILED',ordersSubmitted:0}
-      : await runWealth(observations);
+    // The recurring audit is never an executor, even if ATLAS_MODE is misconfigured.
+    // A future separately reviewed executor must own authorization and risk gates.
+    const decision={mode:'PREVIEW',configuredMode:process.env.ATLAS_MODE??'PREVIEW',
+      status:failures?'BROKER_CHECK_FAILED':riskFindings?'RISK_REVIEW_REQUIRED':'EXECUTION_OFF',
+      ordersSubmitted:0};
     console.log(JSON.stringify({event:'atlas_wealth_execution',...decision}));
   } catch (error) {
     console.error(JSON.stringify({event:'atlas_market_scan_failed',reason:error.message}));
