@@ -31,8 +31,9 @@ jobs:
       - name: Syntax checks
         run: |
           node --check atlas-broker-preflight.mjs
+          node --check ops/atlas-audit-transport.mjs
           node --check ops/atlas-wealth.mjs
           node --check ops/atlas-market-scan.mjs
       - name: Offline risk, data and execution tests
         run: |
-          node --test atlas-demo-audit.test.mjs ops/atlas-live-preflight.test.mjs ops/atlas-intraday-strength.test.mjs ops/atlas-market-scan.test.mjs ops/atlas-live-order.test.mjs ops/atlas-wealth.test.mjs
+          node --test atlas-broker-preflight.test.mjs ops/atlas-audit-transport.test.mjs atlas-demo-audit.test.mjs ops/atlas-live-preflight.test.mjs ops/atlas-intraday-strength.test.mjs ops/atlas-market-scan.test.mjs ops/atlas-live-order.test.mjs ops/atlas-wealth.test.mjs
